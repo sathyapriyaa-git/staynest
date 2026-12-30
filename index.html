@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StayNest – Find your PG bed in Chennai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --bg:#F5F6F8; --ink:#1B1E27; --mute:#6B7080; --line:#E3E5EA; --card:#fff;
+  --plum:#262A36; --sun:#C9A15B; --coral:#A8505C; --mint:#2F7D6D; --sky:#4A6FA5; --night:#171A24;
+  --boys:#4A6FA5; --girls:#A8505C; --co:#2F7D6D;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0;line-height:1.1;letter-spacing:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top .wrap{display:flex;align-items:center;gap:14px;padding-top:16px;padding-bottom:10px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"DM Serif Display",Georgia,serif;font-weight:800;font-size:26px}
+.logo i{width:34px;height:34px;border-radius:10px 10px 4px 4px;background:var(--plum);position:relative;display:inline-block}
+.logo i::before{content:"";position:absolute;left:7px;right:7px;bottom:6px;height:10px;border-radius:4px 4px 0 0;background:var(--sun)}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
+.live b{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(22,193,163,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(22,193,163,0)}100%{box-shadow:0 0 0 0 rgba(22,193,163,0)}}
+
+/* hero sentence search */
+.hero{padding:26px 0 18px}
+.say{font-family:"DM Serif Display",Georgia,serif;font-weight:800;font-size:clamp(30px,5.2vw,58px);line-height:1.25;letter-spacing:-.02em;max-width:980px}
+.say .pick{display:inline-block;position:relative;vertical-align:baseline}
+.say select{appearance:none;-webkit-appearance:none;border:0;border-radius:14px;padding:0 .5em 0 .35em;margin:.06em 0;font:inherit;cursor:pointer;color:#fff;background:var(--c);line-height:1.25;
+  background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - .32em) 55%,calc(100% - .2em) 55%;background-size:.12em .12em;background-repeat:no-repeat;padding-right:.65em}
+.say select option{color:var(--ink);background:#fff;font-size:16px}
+.say .soft{color:var(--mute)}
+.hint{color:var(--mute);margin:14px 0 0;font-weight:500}
+
+/* results */
+.rhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 12px}
+.rhead h2{font-size:24px}
+.sort{display:flex;gap:6px}
+.sort button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
+.sort button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;padding-bottom:50px}
+.pg{background:var(--card);border-radius:22px;overflow:hidden;border:0;padding:0;text-align:left;display:flex;flex-direction:column;box-shadow:0 2px 0 var(--line);transition:transform .15s}
+.pg:hover{transform:translateY(-3px)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
+
+/* the building: lit windows = free beds */
+.bld{position:relative;height:170px;background:var(--c);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.bld::before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.18);right:-30px;top:-40px}
+.tower{position:relative;width:62%;background:var(--night);border-radius:12px 12px 0 0;padding:14px 12px 0;display:grid;gap:6px}
+.tower::after{content:"";display:block;width:26px;height:30px;margin:4px auto 0;border-radius:8px 8px 0 0;background:var(--sun);opacity:.9}
+.floor{display:flex;gap:5px;justify-content:center}
+.win{width:14px;height:16px;border-radius:3px;background:#3E3070;transition:background .4s,box-shadow .4s}
+.win.on{background:var(--sun);box-shadow:0 0 10px rgba(255,200,61,.85)}
+.win.flash{animation:flash 1s 2}
+@keyframes flash{50%{background:#fff;box-shadow:0 0 16px #fff}}
+.type{position:absolute;left:12px;top:12px;background:#fff;color:var(--ink);font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px}
+.freeN{position:absolute;right:12px;top:12px;background:var(--ink);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px}
+.freeN.zero{background:#fff;color:var(--coral)}
+.info{padding:14px 16px 16px;display:grid;gap:4px}
+.info h3{font-size:21px}
+.info .area{color:var(--mute);font-weight:600;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:#EFEAFF;color:var(--plum)}
+.chip.veg{background:#DDF7EE;color:#0B7A62}
+.chip.nv{background:#FFE6EA;color:#B3213E}
+.chip.match{background:var(--sun);color:var(--ink)}
+.price{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+.price b{font-family:"DM Serif Display",Georgia,serif;font-size:24px}
+.price small{color:var(--mute);font-weight:600}
+.stars{color:#C98A00;font-weight:800;font-size:14px}
+
+/* detail */
+.detail{padding:10px 0 60px}
+.back{border:0;background:none;font-weight:800;color:var(--plum);padding:6px 0;font-size:16px}
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;margin:8px 0 18px}
+@media(max-width:760px){.dhead{grid-template-columns:1fr}}
+.dhead h1{font-size:clamp(34px,6vw,56px)}
+.dhead p{margin:6px 0 0;color:var(--mute);font-weight:600}
+.from{background:#fff;border-radius:18px;padding:12px 18px;text-align:right}
+.from b{display:block;font-family:"DM Serif Display",Georgia,serif;font-size:32px}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.box{background:#fff;border-radius:22px;padding:18px}
+.box h2{font-size:24px;margin-bottom:4px}
+.box .sub{color:var(--mute);margin:0 0 14px;font-weight:500}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-2px;margin-right:6px}
+
+/* floor plan */
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;background:#EEE9FF;border-radius:16px;padding:12px;border:3px solid var(--night)}
+.room{background:#fff;border-radius:12px;padding:10px;border:2px dashed var(--line);position:relative}
+.room h3{font-family:Manrope,sans-serif;font-size:15px;font-weight:800;display:flex;justify-content:space-between}
+.room h3 span{color:var(--mute);font-weight:600;font-size:13px}
+.room .rent{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:8px}
+.beds{display:flex;gap:8px;flex-wrap:wrap}
+.bed{width:42px;height:58px;border-radius:10px;border:0;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-weight:800;font-size:12px;transition:transform .12s}
+.bed::before{content:"";position:absolute;top:5px;left:7px;right:7px;height:12px;border-radius:5px;background:rgba(255,255,255,.75)}
+.bed.free{background:var(--mint);color:#fff}
+.bed.free:hover{transform:translateY(-3px)}
+.bed.taken{background:#D9D3EA;color:#8E86A8;cursor:not-allowed}
+.bed.mine{background:var(--sun);color:var(--ink)}
+.bed.sel{outline:3px solid var(--plum);outline-offset:2px}
+.bed.gone{animation:gone 1.2s}
+@keyframes gone{0%,40%{background:var(--coral);transform:scale(1.15)}}
+
+.facts{display:grid;gap:10px}
+.fact{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1.5px dashed var(--line);font-weight:600}
+.fact:last-child{border-bottom:0}
+.fact span:first-child{color:var(--mute)}
+.fac{display:flex;gap:6px;flex-wrap:wrap}
+.match-box{margin-top:14px;background:var(--sun);border-radius:16px;padding:14px}
+.match-box h3{font-size:18px}
+.match-box p{margin:4px 0 0;font-weight:600}
+.match-box select{margin-top:8px;width:100%;border:0;border-radius:10px;padding:9px 10px;font-weight:700;background:#fff}
+.reviews .rv{padding:10px 0;border-bottom:1.5px dashed var(--line)}
+.reviews .rv:last-child{border-bottom:0}
+.reviews small{color:var(--mute);font-weight:600}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(34,22,63,.55);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;top:50%;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;background:#fff;border-radius:24px;padding:22px;z-index:50;transform:translate(-50%,-46%) scale(.98);opacity:0;visibility:hidden;transition:.2s}
+.sheet.on{transform:translate(-50%,-50%);opacity:1;visibility:visible}
+.sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet h2{font-size:28px}
+.x{width:38px;height:38px;border-radius:50%;border:0;background:var(--bg);font-size:22px;line-height:1}
+.pickd{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:14px;padding:12px;margin-bottom:6px}
+.pickd .bed{flex:none;cursor:default}
+label.f{display:block;font-weight:800;margin:12px 0 6px}
+.inp{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.inp:focus{outline:none;border-color:var(--plum)}
+.pwbox{position:relative}.pwbox .inp{padding-right:48px}
+.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;border-radius:8px;color:var(--mute);display:grid;place-items:center;cursor:pointer}
+.pweye:hover{color:var(--ink,#1B1E27)}.pweye:focus-visible{outline:2px solid var(--plum);outline-offset:1px}
+.pweye .slash{display:none}.pweye[aria-pressed="true"] .slash{display:inline}
+.days{display:flex;gap:6px;overflow-x:auto}
+.days label{flex:none;border:2px solid var(--line);border-radius:12px;padding:6px 10px;text-align:center;font-weight:700;font-size:13px;cursor:pointer}
+.days input{position:absolute;opacity:0}
+.days label:has(input:checked){border-color:var(--plum);background:var(--plum);color:#fff}
+.err{color:#C4183C;font-weight:700;min-height:1.3em;margin-top:8px}
+.cta{width:100%;margin-top:14px;border:0;border-radius:14px;background:var(--plum);color:#fff;font-weight:800;font-size:17px;padding:13px}
+.cta:hover{background:#4A1FBF}
+.done{text-align:center}
+.done .big{font-size:64px;line-height:1}
+.code{font-family:"DM Serif Display",Georgia,serif;font-size:30px;color:var(--plum);margin:6px 0}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;font-weight:700;border-radius:14px;padding:11px 18px;transition:.25s;z-index:60;max-width:calc(100% - 24px);display:flex;gap:10px;align-items:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast i{width:10px;height:10px;border-radius:50%;background:var(--coral);flex:none}
+@media(max-width:600px){.lw{display:none}}
+.mbtn{margin-top:16px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:17px;padding:12px 20px}
+.mbtn:hover{background:var(--plum)}
+.me{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.me span{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.me button{border:0;background:none;color:var(--plum);font-weight:800;text-decoration:underline}
+.smart{display:grid;gap:3px;margin-top:8px;padding-top:8px;border-top:1.5px dashed var(--line);font-size:14px;font-weight:600;color:var(--mute)}
+.smart b{color:var(--ink)}
+.pct{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fff;color:var(--ink);font-family:"DM Serif Display",Georgia,serif;font-weight:800;font-size:15px;border-radius:999px;padding:3px 12px;box-shadow:0 4px 10px rgba(0,0,0,.2);white-space:nowrap}
+.pct.hi{background:var(--sun)}
+.bp{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:0 4px;line-height:15px}
+.bp.hi{background:var(--plum)}
+.mates{font-size:12px;color:var(--mute);font-weight:600;margin:-4px 0 8px}
+.q{margin:14px 0 0}
+.q p{font-weight:800;margin:0 0 6px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opts.two{grid-template-columns:repeat(2,1fr)}
+.opts label{border:2px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;font-weight:700;font-size:14px;cursor:pointer}
+.opts label span{display:block;font-size:20px}
+.opts input{position:absolute;opacity:0}
+.opts label:has(input:checked){border-color:var(--plum);background:#EFEAFF;color:var(--plum)}
+.opts label:has(input:focus-visible){outline:3px solid var(--plum)}
+.cost .fact b{font-family:"DM Serif Display",Georgia,serif;font-size:20px}
+.bld .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.bld.has::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(34,22,63,.05) 30%,rgba(34,22,63,.55));z-index:1}
+.bld .type,.bld .freeN,.bld .pct{z-index:3}
+.bld.has .tower{position:absolute;right:12px;bottom:0;width:30%;padding:8px 6px 0;gap:4px;z-index:2;border-radius:8px 8px 0 0}
+.bld.has .tower .win{width:9px;height:10px}
+.bld.has .tower .floor{gap:3px}
+.bld.has .tower::after{width:14px;height:14px;margin-top:3px}
+.bld.has .pct{left:12px;transform:none}
+.bld.has::before{display:none}
+.gallery{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:0 0 18px;height:260px}
+.gallery div{border-radius:18px;overflow:hidden;background:var(--c);position:relative}
+.gallery .gem{position:absolute;inset:0;display:grid;place-items:center;font-size:56px}
+.gallery img{position:relative;width:100%;height:100%;object-fit:cover;display:block}
+.gallery span{position:absolute;left:10px;bottom:10px;background:rgba(34,22,63,.75);color:#fff;font-weight:700;font-size:13px;border-radius:8px;padding:2px 8px}
+@media(max-width:700px){.gallery{grid-template-columns:1fr 1fr;height:auto}.gallery div{height:140px}.gallery div:first-child{grid-column:1/-1;height:200px}}
+.mic{display:inline-flex;align-items:center;gap:8px;margin-top:16px;margin-left:8px;border:2px solid var(--ink);background:#fff;border-radius:14px;padding:10px 16px;font-weight:800;font-size:16px}
+.mic.on{background:var(--coral);border-color:var(--coral);color:#fff;animation:ping2 1.2s infinite}
+@keyframes ping2{50%{box-shadow:0 0 0 8px rgba(255,92,122,.25)}}
+.heard{margin:10px 0 0;font-weight:700;color:var(--plum)}
+.views{display:flex;gap:6px;margin-right:auto;margin-left:14px}
+.views button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
+.views button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+#map{height:520px;border-radius:22px;overflow:hidden;margin-bottom:50px;border:3px solid var(--night);background:#E8E3F8}
+.pin{background:var(--c);color:#fff;font-weight:800;font-size:13px;border:3px solid #fff;border-radius:14px 14px 14px 2px;padding:3px 8px;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.3);font-family:Manrope,sans-serif;display:inline-block}
+.pin.full,.dot.full{background:#8E86A8}
+.dot{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font:800 11px Manrope,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.work{background:var(--ink);color:var(--sun);font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px;white-space:nowrap;border:3px solid var(--sun);font-family:Manrope,sans-serif;display:inline-block}
+.leaflet-div-icon{background:none;border:0}
+.popbtn{margin-top:6px;border:0;border-radius:8px;background:var(--plum);color:#fff;font-weight:800;padding:6px 10px;width:100%}
+.mapnote{color:var(--mute);font-weight:600;padding:20px}
+/* ---- hero: photo background with dark overlay ---- */
+.top{background:transparent;color:#fff;position:relative;z-index:2}
+.top .logo i{background:var(--sun)}
+.top .logo i::before{background:var(--plum)}
+.live{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.hero{position:relative;color:#fff;padding:40px 0 64px;margin-bottom:6px;isolation:isolate}
+.hero::before{content:"";position:absolute;top:-90px;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);z-index:-2;
+  background:linear-gradient(90deg,rgba(24,14,48,.94) 0%,rgba(24,14,48,.82) 50%,rgba(24,14,48,.45) 100%),url("https://images.pexels.com/photos/39829383/pexels-photo-39829383.jpeg?auto=compress&cs=tinysrgb&w=1920") center/cover no-repeat,var(--night)}
+.hero .say{color:#fff}
+.hero .say .soft{color:#B9AEE0}
+.hero .hint{color:#C9BFEA}
+.hero .mbtn{background:var(--sun);color:var(--ink)}
+.hero .mbtn:hover{background:#fff}
+.hero .mic{background:transparent;border-color:rgba(255,255,255,.6);color:#fff}
+.hero .heard{color:var(--sun)}
+.hero .me button{color:var(--sun)}
+.hstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hstats span{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:6px 12px;font-weight:700}
+.hstats b{font-family:"DM Serif Display",Georgia,serif;font-size:20px;color:var(--sun);margin-right:4px}
+@media(max-width:600px){.hero{padding:28px 0 44px}.hero .mic{margin-left:0}}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+
+/* ================= classy theme (overrides) ================= */
+body.detail .top{color:var(--ink)}
+body.detail .live{background:#fff;border-color:var(--line);color:var(--ink)}
+.win{background:#2A2D38}
+.gallery .gem{display:none}
+.logo{font-weight:400;font-size:28px;letter-spacing:.01em}
+.logo i{border-radius:6px 6px 2px 2px}
+.say{font-weight:400;letter-spacing:0;line-height:1.3}
+.say select{background:transparent!important;color:var(--sun)!important;border-radius:0;border-bottom:2px solid var(--sun);padding:0 .55em 0 .05em;margin:0 .08em;
+  background-image:linear-gradient(45deg,transparent 50%,var(--sun) 50%),linear-gradient(135deg,var(--sun) 50%,transparent 50%)!important;background-position:calc(100% - .26em) 58%,calc(100% - .14em) 58%!important;background-size:.12em .12em!important;background-repeat:no-repeat!important}
+.say select:hover{color:#fff!important}
+.say select option{color:var(--ink)}
+.hero .say .soft{color:#fff}
+.hero .hint{color:#B8BCC8;font-size:15px}
+.hero .mbtn{background:var(--sun);color:#1B1E27;border-radius:10px;font-weight:700;font-size:16px;letter-spacing:.01em}
+.hero .mbtn:hover{background:#D9B677}
+.hero .mic{border-radius:10px;border-width:1.5px;font-weight:700;font-size:16px}
+.hstats span{background:transparent;border:0;border-left:1px solid rgba(255,255,255,.25);border-radius:0;padding:2px 18px 2px 14px;font-weight:600;color:#D5D8E0}
+.hstats span:first-child{border-left:0;padding-left:0}
+.hstats b{font-weight:400;font-size:26px;color:#fff;margin-right:6px}
+.live{border-radius:8px}
+.rhead h2{font-size:28px}
+.sort button,.views button{border-radius:8px;border-width:1px;font-weight:600}
+.sort button[aria-pressed=true],.views button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.pg{border-radius:14px;box-shadow:0 1px 2px rgba(27,30,39,.06),0 8px 24px rgba(27,30,39,.06)}
+.pg:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(27,30,39,.08),0 14px 30px rgba(27,30,39,.1)}
+.bld{height:190px}
+.bld::before{display:none}
+.type,.freeN{border-radius:6px;font-weight:700;font-size:12px;letter-spacing:.02em;padding:3px 8px}
+.type{background:rgba(255,255,255,.95)}
+.freeN{background:rgba(27,30,39,.85)}
+.freeN.zero{color:var(--coral)}
+.pct{font-family:Manrope,sans-serif;font-weight:700;font-size:13px;border-radius:6px;padding:3px 9px}
+.pct.hi{background:var(--sun);color:#1B1E27}
+.info{padding:16px 18px 18px}
+.info h3{font-size:22px}
+.price b{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:26px}
+.chip{border-radius:5px;background:#F0F1F4;color:#3C4150;font-weight:600}
+.chip.veg{background:#E7F1EE;color:#2B6659}
+.chip.nv{background:#F5E8EA;color:#8A3B46}
+.chip.match{background:#F4EBDB;color:#6F5427}
+.stars{color:#A8833F;font-weight:700}
+.smart{font-weight:500}
+.win.on{background:var(--sun);box-shadow:0 0 8px rgba(201,161,91,.7)}
+.tower{background:#11131A}
+.box{border-radius:14px;box-shadow:0 1px 2px rgba(27,30,39,.05)}
+.from{border-radius:12px}
+.from b{font-weight:400}
+.plan{border-radius:12px;border:1px solid var(--line);background:#F7F8FA}
+.room{border:1px solid var(--line);border-radius:10px}
+.room h3{font-weight:700}
+.bed{border-radius:8px}
+.bed.taken{background:#E4E6EB;color:#9AA0AC}
+.bed.mine{background:var(--sun);color:#1B1E27}
+.bp{border-radius:4px}
+.bp.hi{background:var(--sun);color:#1B1E27}
+.match-box{background:#F7F1E6;border:1px solid #EADDC4;border-radius:12px}
+.match-box h3{font-size:20px}
+.cta{border-radius:10px;font-weight:700;background:var(--ink)}
+.cta:hover{background:#000}
+.mbtn{border-radius:10px;font-weight:700}
+.sheet{border-radius:16px}
+.sheet h2{font-size:30px}
+.opts label{border-radius:10px;border-width:1.5px}
+.opts label:has(input:checked){border-color:var(--ink);background:#F4F5F7;color:var(--ink)}
+.days label:has(input:checked){background:var(--ink);border-color:var(--ink)}
+.inp{border-radius:10px;border-width:1.5px}
+.inp:focus{border-color:var(--ink)}
+.toast{border-radius:10px}
+.toast i{background:var(--sun)}
+.code{font-weight:400;color:var(--ink)}
+.back{color:var(--ink);font-weight:700}
+.gallery div{border-radius:12px}
+#map{border-radius:14px;border:1px solid var(--line)}
+.dot{border-width:2px}
+.pin{border-radius:6px}
+.work{border-radius:6px}
+.me span{border-radius:6px;background:rgba(255,255,255,.95);border:0}
+footer a{text-decoration:underline}
+
+/* nav, search box, bookings, owner */
+.nav{display:flex;gap:4px;margin-left:28px}
+.nav button{border:0;background:none;color:inherit;opacity:.75;font-weight:600;padding:6px 10px;border-radius:8px;position:relative}
+.nav button:hover{opacity:1}
+.nav button[aria-current=page]{opacity:1;box-shadow:inset 0 -2px 0 var(--sun);border-radius:0}
+.nb{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--sun);color:#1B1E27;font-size:11px;font-weight:800;margin-left:6px;padding:0 5px}
+@media(max-width:760px){.top .wrap{flex-wrap:wrap}.nav{order:3;width:100%;margin:6px 0 0;overflow-x:auto}.live{margin-left:auto}}
+.qbox{flex:1;max-width:340px;margin:0 8px}
+.qbox input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 12px 8px 34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236B7080' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") 11px 50%/15px no-repeat}
+.qbox input:focus{outline:none;border-color:var(--ink)}
+@media(max-width:760px){.qbox{order:5;max-width:none;flex-basis:100%;margin:6px 0 0}}
+.page{padding:20px 0 60px}
+.page h1{font-size:clamp(34px,5vw,48px)}
+.page .lead{color:var(--mute);margin:6px 0 20px}
+.find{display:flex;gap:8px;max-width:420px;margin-bottom:20px}
+.find .cta{width:auto;margin:0;padding:10px 18px}
+.bk{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(27,30,39,.06),0 8px 24px rgba(27,30,39,.05);padding:20px;margin-bottom:16px;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px}
+@media(max-width:760px){.bk{grid-template-columns:1fr}}
+.bk.fresh{animation:fresh 1.6s}
+@keyframes fresh{0%,30%{box-shadow:0 0 0 3px var(--sun)}}
+.bk h2{font-size:26px}
+.bk .sub{color:var(--mute);margin:2px 0 12px;font-weight:500}
+.pill{display:inline-block;border-radius:6px;padding:2px 9px;font-weight:700;font-size:13px}
+.st-requested{background:#F4EBDB;color:#6F5427}.st-confirmed{background:#E3EEF9;color:#2E5784}.st-visited{background:#E7F1EE;color:#2B6659}.st-moved{background:#1B1E27;color:#fff}
+.st-cancelled,.st-rejected,.st-expired{background:#F1F2F4;color:#6B7080}
+.steps{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;counter-reset:st}
+.steps li{position:relative;padding-top:18px;font-size:13px;font-weight:700;color:#9AA0AC}
+.steps li::before{content:"";position:absolute;top:4px;left:0;right:0;height:4px;border-radius:2px;background:#E4E6EB}
+.steps li.done{color:var(--ink)}.steps li.done::before{background:var(--mint)}
+.steps li.now::before{background:var(--sun)}
+.steps small{display:block;font-weight:500;color:var(--mute)}
+.visit{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.acts a,.acts button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none}
+.acts a:hover,.acts button:hover{border-color:var(--ink)}
+.acts .dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.acts .danger{color:var(--coral)}
+.bk .sub a{color:var(--ink);font-weight:700}
+.side{border-left:1px solid var(--line);padding-left:20px;display:grid;align-content:start;gap:6px}
+@media(max-width:760px){.side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
+.side .code{font-size:34px;margin:0}
+.side small{color:var(--mute);font-weight:600}
+.clock{font-family:"DM Serif Display",Georgia,serif;font-size:30px;line-height:1}
+.clock.low{color:var(--coral)}
+.note{margin-top:12px;background:#F7F1E6;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px}
+.ostats{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 20px}
+.ostats b{display:block;font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:34px;line-height:1.1}
+.ostats span{color:var(--mute);font-weight:600}
+.obar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.obar select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.slots label{border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-weight:700;font-size:13px;cursor:pointer}
+.slots input{position:absolute;opacity:0}
+.slots label:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+body.detail .nav button{color:var(--ink)}
+.acts .demo{border-style:dashed;border-color:var(--sun);color:#6F5427}
+.demobox{max-width:640px;margin-top:22px;background:#FBF6EC;border:1px dashed #D9BF8C;border-radius:14px;padding:18px}
+.demobox h2{font-size:24px}
+.demobox .hint{color:#6F5427;font-size:14px;margin:4px 0 8px}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #EADDC4}
+.drow small{color:var(--mute);font-weight:500}
+.drow .cta{width:auto;flex:none;margin:0;padding:8px 14px;font-size:14px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo"><i aria-hidden="true"></i>StayNest</div>
+  <nav class="nav" aria-label="Main"><button data-go="search">Find a bed</button><button data-go="my">My bookings<span class="nb" id="myCount" hidden></span></button><button data-go="owner">For owners</button></nav>
+  <div class="live" title="Bed changes show up here instantly"><b aria-hidden="true"></b><span id="liveTxt">Live</span></div>
+</div></header>
+
+<main class="wrap">
+  <!-- SEARCH -->
+  <section id="searchView">
+    <div class="hero">
+      <p class="say">I'm a
+        <span class="pick"><label class="sr" for="who">I am</label><select id="who" style="--c:var(--coral)"><option value="girls">woman</option><option value="boys">man</option><option value="any">anyone</option></select></span>
+        looking for a bed near
+        <span class="pick"><label class="sr" for="area">Area</label><select id="area" style="--c:var(--plum)"></select></span>
+        under
+        <span class="pick"><label class="sr" for="budget">Budget</label><select id="budget" style="--c:var(--mint)"><option value="6000">₹6,000</option><option value="8000">₹8,000</option><option value="10000" selected>₹10,000</option><option value="13000">₹13,000</option><option value="16000">₹16,000</option></select></span>
+        <span class="soft">with</span>
+        <span class="pick"><label class="sr" for="food">Food</label><select id="food" style="--c:var(--sky)"><option value="any">any</option><option value="veg">veg</option><option value="nonveg">non-veg</option><option value="none">no</option></select></span>
+        <span class="soft">food.</span>
+      </p>
+      <p class="hint">Tap the gold words to change them. Lit windows on each building are free beds, updated live.</p>
+      <div id="meBox"></div><p class="heard" id="heard" aria-live="polite"></p>
+      <div class="hstats" id="hstats"></div>
+    </div>
+    <div class="rhead"><h2 id="count"></h2><label class="qbox"><span class="sr">Search PGs</span><input id="q" type="search" placeholder="Search PG name, area or facility" autocomplete="off"></label><div class="views" role="group" aria-label="View"><button data-view="list" aria-pressed="true">List</button><button data-view="map" aria-pressed="false">Map</button></div>
+      <div class="sort" role="group" aria-label="Sort"><button data-sort="match" aria-pressed="false" hidden>Best match</button><button data-sort="free" aria-pressed="true">Most free beds</button><button data-sort="price" aria-pressed="false">Lowest rent</button><button data-sort="rating" aria-pressed="false">Top rated</button></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div style="text-align:center;padding:0 0 50px" id="moreBox"></div>
+    <div id="map" hidden></div>
+  </section>
+
+  <!-- DETAIL -->
+  <section id="detailView" class="detail" hidden></section>
+  <section id="myView" class="page" hidden></section>
+  <section id="ownerView" class="page" hidden></section>
+</main>
+<footer>StayNest demo · Chennai · Sample PGs, not real listings · Photos: <a href="https://www.pexels.com" target="_blank" rel="noopener" style="color:inherit">Pexels</a> · Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap</a> contributors, CARTO</footer>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <header><h2 id="sTitle"></h2><button class="x" id="close" aria-label="Close">×</button></header>
+  <div id="sBody"></div>
+</div>
+<div class="toast" id="toast" role="status"><i aria-hidden="true"></i><span id="toastTxt"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* ===================================================================
+   SAMPLE DATA – these become MySQL tables:
+   areas, pgs, rooms, beds, facilities, pg_facilities, stays, reviews
+   =================================================================== */
+/* 30 Chennai areas with real (approximate) map positions; tier sets the rent level */
+const AREA_INFO = {
+  "Adyar":[13.0012,80.2565,1], "Ambattur":[13.1143,80.1548,3], "Anna Nagar":[13.0850,80.2101,1], "Ashok Nagar":[13.0373,80.2123,2],
+  "Avadi":[13.1067,80.0970,3], "Chromepet":[12.9516,80.1462,3], "Egmore":[13.0732,80.2609,1], "Guduvanchery":[12.8452,80.0606,3],
+  "Guindy":[13.0067,80.2206,2], "Kelambakkam":[12.7870,80.2200,3], "Kilpauk":[13.0839,80.2422,1], "KK Nagar":[13.0410,80.1990,2],
+  "Kodambakkam":[13.0521,80.2255,2], "Medavakkam":[12.9171,80.1923,3], "Mylapore":[13.0368,80.2676,1], "Nungambakkam":[13.0569,80.2425,1],
+  "OMR":[12.9416,80.2362,2], "Pallavaram":[12.9675,80.1491,3], "Pallikaranai":[12.9349,80.2137,3], "Perambur":[13.1210,80.2329,3],
+  "Perungudi":[12.9654,80.2461,2], "Porur":[13.0382,80.1565,2], "Potheri":[12.8231,80.0442,3], "Sholinganallur":[12.9010,80.2279,2],
+  "Siruseri":[12.8259,80.2193,3], "T Nagar":[13.0418,80.2341,1], "Tambaram":[12.9249,80.1000,3], "Thiruvanmiyur":[12.9830,80.2594,2],
+  "Vadapalani":[13.0500,80.2121,2], "Velachery":[12.9815,80.2180,2]
+};
+const AREAS = Object.keys(AREA_INFO);
+const PLACES = ["Zoho, Estancia","TCS Siruseri","Infosys Mahindra City","Cognizant Thoraipakkam","Tidel Park, Taramani","DLF Ramapuram","Olympia Tech Park, Guindy","Ambattur Industrial Estate","Anna University","IIT Madras","Loyola College","SRM KTR"];
+const COLORS = ["#2A2F3D","#34304A","#2C3B3A","#3B3340","#2B3446","#3A3A30","#30363F","#3D2F35"];
+const PGS = [
+  {id:1, name:"Lotus Ladies Nest", area:"OMR", type:"girls", food:"veg", gate:"10:00 PM", rating:4.6, fac:["WiFi","AC","Laundry","CCTV","Hot water"], rooms:[[101,1,13500,true],[102,2,8500,true],[103,2,8500,false],[201,3,6800,false],[202,2,8500,true]]},
+  {id:2, name:"Techie Hub Men's PG", area:"Sholinganallur", type:"boys", food:"nonveg", gate:"No curfew", rating:4.3, fac:["WiFi","Gym","Laundry","Parking"], rooms:[[11,2,8000,true],[12,3,6200,false],[13,3,6200,false],[21,1,12000,true]]},
+  {id:3, name:"The Common Room", area:"Velachery", type:"co", food:"any", gate:"11:30 PM", rating:4.8, fac:["WiFi","AC","Gaming room","Laundry","Housekeeping"], rooms:[[1,1,15000,true],[2,2,9500,true],[3,2,9500,true],[4,3,7500,true]]},
+  {id:4, name:"Amma's Home Stay", area:"Tambaram", type:"girls", food:"veg", gate:"9:30 PM", rating:4.7, fac:["WiFi","Home food","Hot water","CCTV"], rooms:[[1,2,6500,false],[2,3,5500,false],[3,3,5500,false]]},
+  {id:5, name:"Campus Corner PG", area:"Guindy", type:"boys", food:"any", gate:"11:00 PM", rating:4.1, fac:["WiFi","Study room","Laundry"], rooms:[[1,3,5800,false],[2,3,5800,false],[3,2,7200,false],[4,2,7200,true]]},
+  {id:6, name:"Marigold Women's Residency", area:"Anna Nagar", type:"girls", food:"nonveg", gate:"10:30 PM", rating:4.5, fac:["WiFi","AC","Laundry","Gym","CCTV"], rooms:[[1,1,14000,true],[2,2,9800,true],[3,2,9800,true],[4,3,7800,false]]},
+  {id:7, name:"Metro Stay T Nagar", area:"T Nagar", type:"co", food:"none", gate:"No curfew", rating:3.9, fac:["WiFi","Kitchen access","Laundry"], rooms:[[1,2,8800,false],[2,2,8800,false],[3,3,6900,false]]},
+  {id:8, name:"Greenview Men's Hostel", area:"Porur", type:"boys", food:"veg", gate:"10:30 PM", rating:4.4, fac:["WiFi","Hot water","Parking","Housekeeping"], rooms:[[1,2,7000,false],[2,2,7000,false],[3,3,5600,false],[4,1,10500,false]]}
+];
+/* more PGs in every area, generated the same way each time */
+(() => {
+  let s = 42; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280, pick = a => a[Math.floor(rnd() * a.length)];
+  const NAMES = {girls:[["Rose","Tulsi","Mallika","Jasmine","Kaveri","Meera","Thamarai","Iris"],["Ladies Hostel","Women's PG","Ladies Nest","Women's Residency"]],
+                 boys:[["Royal","Comfort","Galaxy","Green Park","Prime","Elite","Sri Balaji","Skyline"],["Men's PG","Gents Hostel","Men's Residency","Boys Stay"]],
+                 co:[["Urban Hive","Base Camp","The Loft","Habitat","Courtyard","Common Ground","Third Space","Nook"],["Co-living","Co-living","Co-living","Co-living"]]};
+  const FAC = ["WiFi","AC","Laundry","CCTV","Hot water","Gym","Parking","Housekeeping","Study room","Power backup","Kitchen access","Gaming room"];
+  const TIER = {1:1.3, 2:1.1, 3:.85};
+  let id = PGS.length;
+  for (const area of AREAS) {
+    const have = PGS.filter(p => p.area === area).map(p => p.type);
+    const want = ["girls","boys","co"].filter(t => !have.includes(t)).slice(0, have.length ? 2 : 3);
+    for (const type of want) {
+      const t = TIER[AREA_INFO[area][2]], rooms = [], n = 3 + Math.floor(rnd() * 3);
+      for (let r = 0; r < n; r++) { const share = 1 + Math.floor(rnd() * 3), base = [0, 11500, 8000, 6200][share];
+        rooms.push([(r < 3 ? 1 : 2) * 100 + (r % 3) + 1, share, Math.round(base * t * (.92 + rnd() * .16) / 100) * 100, rnd() < .5]) }
+      const food = type === "co" ? pick(["any","none","any"]) : pick(["veg","nonveg","veg","any"]);
+      PGS.push({id: ++id, name: `${pick(NAMES[type][0])} ${NAMES[type][1][Math.floor(rnd() * 4)]}`, area, type, food,
+        gate: type === "co" ? pick(["No curfew","11:30 PM"]) : pick(["9:30 PM","10:00 PM","10:30 PM","11:00 PM"]),
+        rating: Math.round((3.8 + rnd() * 1.1) * 10) / 10, fac: ["WiFi", ...FAC.slice(1).filter(() => rnd() < .4)].slice(0, 6), rooms});
+    }
+  }
+})();
+const AREA_LL = Object.fromEntries(AREAS.map(a => [a, AREA_INFO[a].slice(0, 2)]));
+const PLACE_LL = {"Zoho, Estancia":[12.8236,80.0455],"TCS Siruseri":[12.8259,80.2193],"Infosys Mahindra City":[12.7350,79.9790],"Cognizant Thoraipakkam":[12.9380,80.2340],"Tidel Park, Taramani":[12.9894,80.2486],"DLF Ramapuram":[13.0207,80.1784],"Olympia Tech Park, Guindy":[13.0106,80.2121],"Ambattur Industrial Estate":[13.0986,80.1626],"Anna University":[13.0108,80.2354],"IIT Madras":[12.9915,80.2337],"Loyola College":[13.0626,80.2337],"SRM KTR":[12.8231,80.0442]};
+const pgLL = pg => { const a = AREA_LL[pg.area]; return [a[0] + ((pg.id * 37) % 9 - 4) * .0035, a[1] + ((pg.id * 53) % 9 - 4) * .0035] };
+const haversine = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]);
+  return 2 * R * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2)) };
+/* free photos from Pexels, shown with credit in the footer */
+const px = id => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=700`;
+const BUILDING_PH = [7672059, 7672061, 35823377, 4890695, 32822597];
+const ROOM_PH = [5137980, 2029722, 5461590, 16436954, 18470959, 15824947, 5490384, 35419453, 35430054, 7535010, 6510419, 14465274];
+const photos = pg => [px(BUILDING_PH[(pg.id - 1) % BUILDING_PH.length]), px(ROOM_PH[(pg.id * 2) % ROOM_PH.length]), px(ROOM_PH[(pg.id * 2 + 1) % ROOM_PH.length])];
+/* rough positions in km on a Chennai grid, for commute time */
+const AREA_XY = {"OMR":[10,4],"Velachery":[6,6],"Guindy":[3,9],"Tambaram":[0,-6],"Anna Nagar":[0,16],"T Nagar":[3,12],"Porur":[-4,9],"Sholinganallur":[12,0]};
+const PLACE_XY = {"Zoho, Estancia":[6,-14],"TCS Siruseri":[13,-6],"Infosys Mahindra City":[4,-22],"Cognizant Thoraipakkam":[10,4],"Anna University":[4,10],"SRM KTR":[3,-15]};
+const REVIEWS = ["Clean rooms and the food tastes like home.","Owner replies fast on WhatsApp. WiFi is solid.","Walking distance to the bus stop. Bit noisy on weekends.","Safe area, good for first job in the city."];
+const TYPE = {girls:["Women",'var(--girls)'], boys:["Men",'var(--boys)'], co:["Co-living",'var(--co)']};
+const FOOD = {veg:"Veg food", nonveg:"Veg + non-veg", any:"Veg + non-veg", none:"No food"};
+
+/* ===================================================================
+   BEDS – kept in the browser (localStorage) for now. Every open tab
+   listens for changes, so a booking shows up everywhere at once.
+   In step 3 this becomes MySQL + Socket.IO.
+   =================================================================== */
+const K = "sn_beds_v3";
+function seedBeds(){
+  const beds = {}; let s = 7;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (const pg of PGS) for (const [no, share, rent, ac] of pg.rooms) for (let b = 0; b < share; b++) {
+    const id = `${pg.id}-${no}-${b}`;
+    const taken = rnd() < (pg.id === 4 || pg.id === 7 ? 0.95 : 0.45);
+    beds[id] = taken ? {s:"taken", place:PLACES[Math.floor(rnd() * PLACES.length)], vibe:{sleep: rnd() < .5 ? "early" : "late", tidy: 1 + Math.floor(rnd() * 3), social: rnd() < .55 ? "quiet" : "social"}} : {s:"free"};
+  }
+  // make sure some places have matches to show
+  beds["1-101-0"] = {s:"free"}; beds["4-1-0"] = {s:"free"};
+  return beds;
+}
+/* ONLINE = opened from the StayNest server (http://localhost:3000): data comes from MySQL, live updates
+   come through Socket.IO. Opened by double-click (file://): offline demo that keeps data in this browser. */
+let ONLINE = location.protocol.startsWith("http") && !new URLSearchParams(location.search).has("offline");
+let BEDS_SERVER = {}, BK_MINE = [], BK_OWNER = [], OWNER = null, DEMO = false, DEMO_OWNERS = [], livePeople = 0;
+const selfChanges = new Set();   // changes this page made itself: no "just now" toast for those
+const readBeds = () => { if (ONLINE) return BEDS_SERVER; try { return JSON.parse(localStorage.getItem(K)) } catch(e) { return null } };
+const writeBeds = b => { if (ONLINE) return; try { localStorage.setItem(K, JSON.stringify(b)) } catch(e) {} };
+if (!ONLINE && !readBeds()) writeBeds(seedBeds());
+let BEDS = ONLINE ? {} : (readBeds() || seedBeds());
+const bedsOf = pg => pg.rooms.flatMap(([no, share]) => Array.from({length:share}, (_, b) => ({id:`${pg.id}-${no}-${b}`, room:no, n:b})));
+const freeOf = pg => bedsOf(pg).filter(b => BEDS[b.id]?.s === "free").length;
+const fromRent = pg => Math.min(...pg.rooms.map(r => r[2]));
+const matchOf = (pg, place) => place ? bedsOf(pg).filter(b => BEDS[b.id]?.place === place).length : 0;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => "₹" + n.toLocaleString("en-IN");
+const letters = "ABC";
+let tt; const toast = s => { $("#toastTxt").textContent = s; $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 3200) };
+
+/* ---------- live: count open tabs with BroadcastChannel ---------- */
+const me = Math.random().toString(36).slice(2);
+const peers = new Map();
+let bc; try { bc = new BroadcastChannel("staynest") } catch(e) {}
+const ping = () => bc?.postMessage({t:"hi", me});
+if (bc) bc.onmessage = e => { const m = e.data; if (m.me === me) return;
+  if (m.t === "hi") { peers.set(m.me, Date.now()); if (!m.reply) bc.postMessage({t:"hi", me, reply:true}) }
+  if (m.t === "bye") peers.delete(m.me); drawLive() };
+setInterval(() => { ping(); const now = Date.now(); for (const [k, t] of peers) if (now - t > 7000) peers.delete(k); drawLive() }, 3000);
+addEventListener("pagehide", () => bc?.postMessage({t:"bye", me}));
+function drawLive(){ const n = ONLINE && livePeople ? livePeople : peers.size + 1; $("#liveTxt").innerHTML = n > 1 ? `Live · ${n} <span class="lw">people browsing</span>` : "Live" }
+ping(); drawLive();
+
+/* =================== SEARCH =================== */
+$("#area").innerHTML = `<option value="any">anywhere</option>` + AREAS.map(a => `<option>${a}</option>`).join("");
+
+/* size each coloured word to its chosen text */
+const cv = document.createElement("canvas").getContext("2d");
+function fit(sel){ const cs = getComputedStyle(sel); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  sel.style.width = Math.ceil(cv.measureText(sel.options[sel.selectedIndex].text).width + parseFloat(cs.fontSize) * 1.05) + "px" }
+const fitAll = () => document.querySelectorAll(".say select").forEach(fit);
+document.fonts?.ready.then(fitAll); addEventListener("resize", fitAll);
+/* =================== SMART MATCH ===================
+   ME = your answers. Every resident has habits (vibe).
+   Bed match = how well you fit the people already in that room.
+   PG match  = 55% best free bed + 30% commute + 15% budget.     */
+let ME = (() => { try { return JSON.parse(sessionStorage.getItem("sn_me")) } catch(e) { return null } })();
+const SLEEP = {early:"Early sleeper", late:"Night owl"}, TIDY = ["","Relaxed","Tidy","Very tidy"], SOCIAL = {quiet:"Quiet", social:"Social"};
+function fitWith(v){ if (!ME || !v) return null;
+  return Math.max(0, 100 - (ME.sleep !== v.sleep ? 30 : 0) - Math.abs(ME.tidy - v.tidy) * 15 - (ME.social !== v.social ? 20 : 0)) }
+function roomMates(pg, no){ return bedsOf(pg).filter(b => b.room === no && BEDS[b.id]?.s === "taken" && BEDS[b.id].vibe).map(b => BEDS[b.id].vibe) }
+function bedMatch(pg, no){ const m = roomMates(pg, no); if (!ME) return null; if (!m.length) return 95; return Math.round(m.reduce((a, v) => a + fitWith(v), 0) / m.length) }
+const km = (pg) => { const p = PLACE_LL[ME?.place]; return p ? haversine(pgLL(pg), p) * 1.35 : null };
+const commuteMin = pg => { const k = km(pg); return k == null ? null : Math.round(k * 2.6 + 8) };
+const travelCost = pg => { const k = km(pg); return k == null ? 0 : Math.round(k * 2 * 22 * 2.5 / 50) * 50 };
+const foodCost = pg => pg.food === "none" ? 4500 : 0;
+function cheapestFree(pg){ const free = pg.rooms.filter(([no]) => bedsOf(pg).some(b => b.room === no && BEDS[b.id]?.s === "free")); return free.length ? Math.min(...free.map(r => r[2])) : null }
+function pgMatch(pg){ if (!ME) return null;
+  const free = pg.rooms.filter(([no]) => bedsOf(pg).some(b => b.room === no && BEDS[b.id]?.s === "free")); if (!free.length) return null;
+  const best = Math.max(...free.map(([no]) => bedMatch(pg, no)));
+  const c = commuteMin(pg), commute = c == null ? 70 : Math.max(0, 100 - Math.max(0, c - 15) * 2);
+  const budget = +$("#budget").value, rent = cheapestFree(pg), b = rent <= budget ? 100 : Math.max(0, 100 - (rent - budget) / 50);
+  return Math.round(best * .55 + commute * .3 + b * .15) }
+function drawMe(){
+  $("#meBox").innerHTML = ME ? `<div class="me"><span>${SLEEP[ME.sleep]}</span><span>${TIDY[ME.tidy]}</span><span>${SOCIAL[ME.social]}</span><span>${esc(ME.place)}</span><button id="quizBtn">Edit</button></div>`
+    : `<button class="mbtn" id="quizBtn">Find my perfect match</button>`;
+  $("#meBox").insertAdjacentHTML("beforeend", `<button class="mic" id="micBtn" aria-label="Search by voice">Voice search</button>`);
+  document.querySelector('[data-sort="match"]').hidden = !ME;
+  if (!ME && sort === "match") sort = "free";
+  document.querySelectorAll("[data-sort]").forEach(x => x.setAttribute("aria-pressed", x.dataset.sort === sort));
+}
+function openQuiz(){
+  const o = (name, opts, two) => `<div class="opts${two ? " two" : ""}">${opts.map(([v, icon, t]) => `<label><input type="radio" name="${name}" value="${v}" ${ME && String(ME[name]) === String(v) ? "checked" : ""}>${t}</label>`).join("")}</div>`;
+  $("#sTitle").textContent = "Your smart match";
+  $("#sBody").innerHTML = `<p style="color:var(--mute);margin:0;font-weight:500">Four quick questions. We match you with roommates who live like you, close to where you go every day.</p>
+    <div class="q"><p>When do you usually sleep?</p>${o("sleep", [["early","🌙","Before 11 PM"],["late","🦉","After midnight"]], true)}</div>
+    <div class="q"><p>How tidy are you?</p>${o("tidy", [[1,"🙂","Relaxed"],[2,"🧺","Tidy"],[3,"✨","Very tidy"]])}</div>
+    <div class="q"><p>At home you are…</p>${o("social", [["quiet","🤫","Quiet"],["social","🎉","Social"]], true)}</div>
+    <div class="q"><p>Where do you work or study?</p><select class="inp" id="qPlace"><option value="">Choose one</option>${PLACES.map(p => `<option ${ME?.place === p ? "selected" : ""}>${p}</option>`).join("")}</select></div>
+    <div class="err" id="qErr" role="alert"></div>
+    <button class="cta" id="saveQuiz">Show my matches</button>`;
+  $("#sheet").classList.add("on"); $("#scrim").classList.add("on"); setTimeout(() => $("#close").focus(), 60);
+}
+function saveQuiz(){
+  const g = n => document.querySelector(`[name=${n}]:checked`)?.value, place = $("#qPlace").value;
+  if (!g("sleep") || !g("tidy") || !g("social") || !place) return $("#qErr").textContent = "Answer all four questions to see your matches.";
+  ME = {sleep:g("sleep"), tidy:+g("tidy"), social:g("social"), place};
+  sessionStorage.setItem("sn_me", JSON.stringify(ME)); myPlace = place; sessionStorage.setItem("sn_place", place);
+  closeSheet(); sort = "match"; document.querySelectorAll("[data-sort]").forEach(x => x.setAttribute("aria-pressed", x.dataset.sort === "match"));
+  drawMe(); current ? drawDetail() : drawSearch(); toast("Sorted by your match. Each free bed now shows how well you fit that room.");
+}
+/* =================== MAP (Leaflet + OpenStreetMap) =================== */
+let view = "list", map, layer;
+function drawMap(list){
+  const el = $("#map");
+  if (!window.L) { el.innerHTML = `<p class="mapnote">The map needs an internet connection. Switch back to List.</p>`; return }
+  if (!map) { map = L.map(el, {scrollWheelZoom:false}).setView([12.95, 80.18], 11);
+    /* OpenStreetMap's own tiles need a Referer, which a double-clicked file (file://) never sends,
+       so a local file uses CARTO's light map (also built from OpenStreetMap data). On a real server we use OSM. */
+    const local = location.protocol === "file:";
+    L.tileLayer(local ? "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" : "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {maxZoom:18, subdomains:"abcd", referrerPolicy:"strict-origin-when-cross-origin",
+       attribution: local ? '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>' : '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+    layer = L.layerGroup().addTo(map) }
+  setTimeout(() => map.invalidateSize(), 50);
+  layer.clearLayers();
+  const pts = [];
+  list.forEach(pg => { const f = freeOf(pg), m = pgMatch(pg), ll = pgLL(pg); pts.push(ll);
+    const icon = L.divIcon({className:"", html: list.length > 20 ? `<span class="dot${f ? "" : " full"}" style="--c:${COLORS[(pg.id - 1) % COLORS.length]}">${f ? (m != null ? m : f) : "×"}</span>` : `<span class="pin${f ? "" : " full"}" style="--c:${COLORS[(pg.id - 1) % COLORS.length]}">${m != null ? m + "%" : f ? f + " free" : "Full"}</span>`, iconAnchor: list.length > 20 ? [12, 12] : [0, 30]});
+    L.marker(ll, {icon, title:pg.name}).addTo(layer).bindPopup(`<b>${esc(pg.name)}</b><br>${pg.area} · ${f} free · from ${inr(fromRent(pg))}${ME ? `<br>${commuteMin(pg)} min to ${esc(ME.place)}` : ""}<br><button class="popbtn" data-pg="${pg.id}">See beds</button>`) });
+  if (ME && PLACE_LL[ME.place]) { const p = PLACE_LL[ME.place]; pts.push(p);
+    L.marker(p, {icon:L.divIcon({className:"", html:`<span class="work">${esc(ME.place)}</span>`, iconAnchor:[10, 14]})}).addTo(layer);
+    const best = list.filter(pg => pgMatch(pg) != null).sort((a, b) => pgMatch(b) - pgMatch(a))[0];
+    if (best) L.polyline([pgLL(best), p], {color:"#5B2BD6", weight:4, dashArray:"8 8"}).addTo(layer).bindTooltip(`Best match: ${commuteMin(best)} min`, {permanent:true, direction:"center"}) }
+  if (pts.length) map.fitBounds(pts, {padding:[40, 40], maxZoom:13});
+}
+
+/* =================== VOICE SEARCH (Web Speech API) =================== */
+function listen(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast("Voice search works in Chrome or Edge. Try there.");
+  const r = new SR(); r.lang = "en-IN"; r.interimResults = false; r.maxAlternatives = 1;
+  const btn = $("#micBtn"); btn.classList.add("on"); btn.textContent = "Listening…";
+  r.onresult = e => applySpeech(e.results[0][0].transcript);
+  r.onerror = e => toast(e.error === "not-allowed" ? "Allow the microphone to use voice search." : "Didn't catch that. Tap Say it and try again.");
+  r.onend = () => { btn.classList.remove("on"); btn.textContent = "Voice search" };
+  r.start();
+}
+function applySpeech(text){
+  const t = text.toLowerCase(), done = [];
+  const set = (id, v, label) => { const el = $("#" + id); if ([...el.options].some(o => o.value === v)) { el.value = v; fit(el); done.push(label) } };
+  if (/\b(girl|girls|lady|ladies|woman|women|female|pen)\b/.test(t)) set("who", "girls", "women");
+  else if (/\b(boy|boys|man|men|gents|male|aan)\b/.test(t)) set("who", "boys", "men");
+  const area = AREAS.find(a => t.includes(a.toLowerCase()) || (a === "Sholinganallur" && /sholing/.test(t)) || (a === "T Nagar" && /t\.? ?nagar|thyagaraya/.test(t)));
+  if (area) set("area", area, area);
+  let n = t.match(/(\d+(?:[.,]\d+)?)\s*(k|thousand|aayiram)/); let amt = n ? parseFloat(n[1].replace(",", ".")) * 1000 : null;
+  if (!amt) { const m = t.replace(/,/g, "").match(/\b(\d{4,5})\b/); if (m) amt = +m[1] }
+  if (amt) { const opts = [6000, 8000, 10000, 13000, 16000]; { const v = opts.find(o => o >= amt) || 16000; set("budget", String(v), "under ₹" + v.toLocaleString("en-IN")) } }
+  if (/non[ -]?veg/.test(t)) set("food", "nonveg", "non-veg"); else if (/\bveg|vegetarian|saiva/.test(t)) set("food", "veg", "veg"); else if (/no food|without food/.test(t)) set("food", "none", "no food");
+  $("#heard").textContent = `Heard: "${text}"` + (done.length ? ` → ${done.join(", ")}` : " → try saying an area and a budget");
+  drawSearch();
+}
+window.staynestHeard = applySpeech;
+window.StayNestData = {PGS, AREA_INFO, PLACES, PLACE_LL, REVIEWS, seedBeds};   // used to build setup.sql from the same data   // lets tests feed a sentence without a microphone
+function drawStats(){ const free = PGS.reduce((a, pg) => a + freeOf(pg), 0);
+  $("#hstats").innerHTML = `<span><b>${PGS.length}</b>PGs</span><span><b>${AREAS.length}</b>areas in Chennai</span><span><b>${free}</b>beds free right now</span>` }
+let sort = ME ? "match" : "free", shown = 12, lastKey = "";
+function building(pg, flashIds = []){
+  const beds = bedsOf(pg), perFloor = Math.ceil(beds.length / 3);
+  const floors = []; for (let i = 0; i < beds.length; i += perFloor) floors.push(beds.slice(i, i + perFloor));
+  return `<div class="tower">${floors.reverse().map(f => `<div class="floor">${f.map(b => `<span class="win${BEDS[b.id]?.s === "free" ? " on" : ""}${flashIds.includes(b.id) ? " flash" : ""}" data-win="${b.id}"></span>`).join("")}</div>`).join("")}</div>`;
+}
+function drawSearch(flashIds = []){
+  const who = $("#who").value, area = $("#area").value, budget = +$("#budget").value, food = $("#food").value, q = $("#q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  let list = PGS.filter(pg =>
+    (who === "any" || pg.type === who || pg.type === "co") &&
+    (area === "any" || pg.area === area) &&
+    fromRent(pg) <= budget &&
+    (food === "any" || (food === "veg" ? pg.food === "veg" : food === "nonveg" ? (pg.food === "nonveg" || pg.food === "any") : pg.food === "none")) &&
+    q.every(w => `${pg.name} ${pg.area} ${pg.fac.join(" ")} ${FOOD[pg.food]} ${TYPE[pg.type][0]} ${pg.rooms.some(r => r[3]) ? "AC" : ""}`.toLowerCase().includes(w)));
+  list.sort(sort === "match" && ME ? (a, b) => (pgMatch(b) ?? -1) - (pgMatch(a) ?? -1) : sort === "price" ? (a, b) => fromRent(a) - fromRent(b) : sort === "rating" ? (a, b) => b.rating - a.rating : (a, b) => freeOf(b) - freeOf(a));
+  const totalFree = list.reduce((a, pg) => a + freeOf(pg), 0);
+  $("#count").textContent = list.length ? `${list.length} PG${list.length > 1 ? "s" : ""} · ${totalFree} free beds` : "No PGs match";
+  const key = [who, area, budget, food, sort, q.join(" ")].join("|"); if (key !== lastKey) { shown = 12; lastKey = key }
+  const all = list, total = list.length; list = list.slice(0, shown);
+  $("#moreBox").innerHTML = view === "list" && total > shown ? `<button class="mbtn" id="moreBtn">Show ${Math.min(12, total - shown)} more of ${total - shown}</button>` : "";
+  $("#grid").innerHTML = list.length ? list.map(pg => { const f = freeOf(pg), c = COLORS[(pg.id - 1) % COLORS.length];
+    return `<button class="pg" data-pg="${pg.id}" aria-label="${esc(pg.name)}, ${f} free beds, from ${inr(fromRent(pg))}">
+      <div class="bld has" style="--c:${c}"><img class="ph" src="${photos(pg)[1]}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has');this.remove()"><span class="type" style="color:${TYPE[pg.type][1]}">${TYPE[pg.type][0]}</span><span class="freeN${f ? "" : " zero"}">${f ? f + " free" : "Full"}</span>${building(pg, flashIds)}${pgMatch(pg) != null ? `<span class="pct${pgMatch(pg) >= 80 ? " hi" : ""}">${pgMatch(pg)}% match</span>` : ""}</div>
+      <div class="info"><h3>${esc(pg.name)}</h3><span class="area">${pg.area}, Chennai · <span class="stars">★ ${pg.rating}</span></span>
+        <div class="chips"><span class="chip ${pg.food === "veg" ? "veg" : pg.food === "none" ? "" : "nv"}">${FOOD[pg.food]}</span><span class="chip">Gate ${pg.gate}</span></div>
+        <div class="price"><span><small>from</small> <b>${inr(fromRent(pg))}</b><small>/month</small></span></div>
+        ${ME ? `<div class="smart"><span><b>${commuteMin(pg)} min</b> commute to ${esc(ME.place)}</span><span>Real monthly cost <b>${cheapestFree(pg) ? inr(cheapestFree(pg) + foodCost(pg) + travelCost(pg)) : "–"}</b>/month</span></div>` : ""}</div></button>` }).join("")
+    : `<p class="empty">${q.length ? `No PG matches "${esc($("#q").value)}" with these filters. Try another word or set the area to "anywhere".` : `Nothing fits all four words. Try a bigger budget or "anywhere".`}</p>`;
+  $("#grid").hidden = view === "map"; $("#map").hidden = view !== "map";
+  if (view === "map") drawMap(all);
+}
+
+/* =================== DETAIL =================== */
+let current = null, myPlace = sessionStorage.getItem("sn_place") || "", myBeds = JSON.parse(sessionStorage.getItem("sn_mine") || "[]");
+function openPG(id){ closeSheet(); go("detail"); current = PGS.find(p => p.id === +id); drawDetail(); history.replaceState(null, "", "#pg-" + id) }
+function backToSearch(){ go("search") }
+function drawDetail(goneIds = []){
+  const pg = current, f = freeOf(pg), m = matchOf(pg, myPlace);
+  $("#detailView").innerHTML = `
+    <button class="back" id="back">← All PGs</button>
+    <div class="dhead"><div><h1>${esc(pg.name)}</h1><p>${pg.area}, Chennai · ${TYPE[pg.type][0]} · <span class="stars">★ ${pg.rating}</span></p></div>
+      <div class="from"><small style="color:var(--mute);font-weight:700">from</small><b>${inr(fromRent(pg))}</b><small style="color:var(--mute);font-weight:600">per bed / month</small></div></div>
+    <div class="gallery" style="--c:${COLORS[(pg.id - 1) % COLORS.length]}">${photos(pg).map((u, i) => `<div><b class="gem" aria-hidden="true">${i ? "🛏️" : "🏢"}</b><img src="${u}" alt="${["Building","Room","Room"][i]} at ${esc(pg.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span>${["Building","Rooms","Rooms"][i]}</span></div>`).join("")}</div>
+    <div class="cols">
+      <div class="box"><h2>Pick your bed</h2><p class="sub">${f ? `${f} bed${f > 1 ? "s are" : " is"} free right now. Tap a green bed to hold it.${ME ? " The number on each bed is how well you fit that room." : ""}` : "Every bed is taken. Check back later or pick another PG."}</p>${ME || !f ? "" : `<button class="mbtn" id="quizBtn" style="margin:0 0 14px">See which bed suits you</button>`}
+        <div class="legend"><span><i style="background:var(--mint)"></i>Free</span><span><i style="background:#E4E6EB"></i>Taken</span><span><i style="background:var(--sun)"></i>Held by you</span></div>
+        <div class="plan">${pg.rooms.map(([no, share, rent, ac]) => `<div class="room"><h3>Room ${no}<span>${share === 1 ? "Single" : share + " sharing"}${ac ? " · AC" : ""}</span></h3><div class="rent">${inr(rent)} / bed</div>${(() => { const m = roomMates(pg, no); return m.length ? `<div class="mates">Roommates: ${[...new Set(m.map(v => SLEEP[v.sleep]))].join(", ")} · ${[...new Set(m.map(v => SOCIAL[v.social]))].join(", ")}</div>` : `<div class="mates">Empty room</div>` })()}
+          <div class="beds">${Array.from({length:share}, (_, b) => { const id = `${pg.id}-${no}-${b}`, st = BEDS[id]?.s, mine = myBeds.includes(id);
+            return `<button class="bed ${mine ? "mine" : st === "free" ? "free" : "taken"}${goneIds.includes(id) ? " gone" : ""}" data-bed="${id}" ${st === "free" ? "" : "disabled"} aria-label="Room ${no} bed ${letters[b]}, ${mine ? "held by you" : st === "free" ? "free" : "taken"}${st === "free" && ME ? ", " + bedMatch(pg, no) + "% match" : ""}">${st === "free" && !mine && ME ? `<span class="bp${bedMatch(pg, no) >= 80 ? " hi" : ""}">${bedMatch(pg, no)}%</span>` : ""}${letters[b]}</button>` }).join("")}</div></div>`).join("")}</div>
+      </div>
+      <div style="display:grid;gap:18px">
+        <div class="box"><h2>About this PG</h2>
+          <div class="facts"><div class="fact"><span>Food</span><span>${FOOD[pg.food]}</span></div><div class="fact"><span>Gate closes</span><span>${pg.gate}</span></div><div class="fact"><span>Deposit</span><span>1 month rent</span></div>
+            <div class="fac">${pg.fac.map(x => `<span class="chip">${x}</span>`).join("")}</div></div>
+          ${ME && cheapestFree(pg) ? `<div class="cost" style="margin-top:14px"><h3 style="font-size:18px;margin-bottom:4px">Real monthly cost</h3><div class="facts">
+            <div class="fact"><span>Cheapest free bed</span><span>${inr(cheapestFree(pg))}</span></div>
+            <div class="fact"><span>Food</span><span>${foodCost(pg) ? "~" + inr(foodCost(pg)) + " outside" : "Included"}</span></div>
+            <div class="fact"><span>Travel to ${esc(ME.place)} (${commuteMin(pg)} min)</span><span>~${inr(travelCost(pg))}</span></div>
+            <div class="fact"><span>Total</span><b>${inr(cheapestFree(pg) + foodCost(pg) + travelCost(pg))}</b></div></div></div>` : ""}
+          <div class="match-box"><h3>Find your people</h3>
+            <p id="matchTxt">${myPlace ? (m ? `${m} resident${m > 1 ? "s" : ""} here ${m > 1 ? "go" : "goes"} to ${esc(myPlace)}.` : `No one here from ${esc(myPlace)} yet.`) : "Pick where you work or study to see who's already here."}</p>
+            <label class="sr" for="place">Where do you work or study?</label>
+            <select id="place"><option value="">Where do you work or study?</option>${PLACES.map(p => `<option ${p === myPlace ? "selected" : ""}>${p}</option>`).join("")}</select>
+            <p style="font-size:13px;font-weight:600;margin-top:6px">We show a count only, never names.</p></div>
+        </div>
+        <div class="box reviews"><h2>What residents say</h2>${REVIEWS.slice(pg.id % 2, pg.id % 2 + 2).map((r, i) => `<div class="rv"><span class="stars">★ ${(pg.rating - i * .3).toFixed(1)}</span><br>${r}<br><small>Resident, ${["2 months","1 year","6 months"][i]}</small></div>`).join("")}</div>
+      </div>
+    </div>`;
+}
+
+/* hold a bed */
+function openHold(bedId){
+  const [pid, room, n] = bedId.split("-"), pg = PGS.find(p => p.id === +pid), r = pg.rooms.find(x => x[0] === +room);
+  const days = Array.from({length:5}, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d });
+  $("#sTitle").textContent = "Hold this bed";
+  $("#sBody").innerHTML = `
+    <div class="pickd"><span class="bed free">${letters[n]}</span><div><b>${esc(pg.name)}</b><br><span style="color:var(--mute);font-weight:600">Room ${room} · bed ${letters[n]} · ${inr(r[2])}/month</span></div></div>
+    <p style="color:var(--mute);margin:6px 0 0;font-weight:500">We keep it for you for 24 hours. Visit the PG and pay the deposit there.</p>
+    <label class="f" for="hName">Your name</label><input class="inp" id="hName" maxlength="40" value="${esc(sessionStorage.getItem("sn_name") || "")}">
+    <label class="f" for="hMob">Mobile</label><input class="inp" id="hMob" inputmode="numeric" maxlength="10" placeholder="10 digits" value="${esc(myMob)}">
+    <label class="f">Visit day</label><div class="days">${days.map((d, i) => `<label><input type="radio" name="vd" value="${d.toDateString()}" ${i ? "" : "checked"}>${d.toLocaleDateString("en-IN", {weekday:"short"})}<br>${d.getDate()} ${d.toLocaleDateString("en-IN", {month:"short"})}</label>`).join("")}</div>
+    <label class="f">Visit time</label><div class="slots">${SLOTS.map((t, i) => `<label><input type="radio" name="vt" value="${t}" ${i === 2 ? "checked" : ""}>${t}</label>`).join("")}</div>
+    <div class="err" id="hErr" role="alert"></div>
+    <button class="cta" data-hold="${bedId}">Hold bed ${letters[n]} for ${HOLD_MS < 3600000 ? Math.round(HOLD_MS / 60000) + " minutes" : Math.round(HOLD_MS / 3600000) + " hours"}</button>`;
+  $("#sheet").classList.add("on"); $("#scrim").classList.add("on"); setTimeout(() => $("#hName").focus(), 60);
+}
+async function hold(bedId){
+  const name = $("#hName").value.trim(), mob = $("#hMob").value.replace(/\D/g, "");
+  if (name.length < 2) return $("#hErr").textContent = "Enter your name.";
+  if (!/^[6-9]\d{9}$/.test(mob)) return $("#hErr").textContent = "Enter a valid 10-digit mobile number.";
+  const [pid, room, n] = bedId.split("-"), now = Date.now();
+  const day = document.querySelector("[name=vd]:checked").value, slot = document.querySelector("[name=vt]:checked").value;
+  let code;
+  if (ONLINE) {
+    // MySQL decides: the hold_bed procedure locks the bed row, so only one person can get it
+    const btn = document.querySelector("[data-hold]"); btn.disabled = true; btn.textContent = "Holding…";
+    selfChanges.add("bed:" + bedId); myMob = mob;   // so the live refresh already fetches this person's bookings
+    const r = await api("/api/hold", {bed:bedId, name, mobile:mob, day:isoDay(day), time:hm24(slot)});
+    if (r.error) { btn.disabled = false; btn.textContent = "Try again"; selfChanges.delete("bed:" + bedId);
+      if (r.status === 409) { closeSheet(); await refresh(); if (current) drawDetail([bedId]); return toast(r.error + ". Pick another green bed.") }
+      return $("#hErr").textContent = r.error }
+    code = r.code;
+    myBeds.push(bedId); sessionStorage.setItem("sn_mine", JSON.stringify(myBeds));
+    myMob = mob; await refresh();
+  } else {
+    // offline demo: read the latest state right before saving, someone in another tab may have just taken it
+    const latest = readBeds() || BEDS;
+    if (latest[bedId]?.s !== "free") { BEDS = latest; closeSheet(); drawDetail([bedId]); return toast("Someone took this bed a moment ago. Pick another green bed.") }
+    latest[bedId] = {s:"taken", place:myPlace || undefined, by:mob, vibe: ME ? {sleep:ME.sleep, tidy:ME.tidy, social:ME.social} : undefined};
+    writeBeds(latest); BEDS = latest;
+    myBeds.push(bedId); sessionStorage.setItem("sn_mine", JSON.stringify(myBeds));
+    code = "SN" + String(now).slice(-5);
+    const l = readBk(); l.push({code, bed:bedId, pg:+pid, room:+room, n:+n, name, mobile:mob, day, slot, status:"requested", heldAt:now, expiresAt:now + HOLD_MS, log:[{s:"requested", at:now}]}); writeBk(l);
+  }
+  myMob = mob; sessionStorage.setItem("sn_mob", mob); localStorage.setItem("sn_last_mob", mob); sessionStorage.setItem("sn_name", name); navCount();
+  $("#sTitle").textContent = "Bed held!";
+  $("#sBody").innerHTML = `<div class="done"><div class="code">${code}</div>
+    <p style="font-weight:700;margin:0">${esc(current.name)} · Room ${room} · bed ${letters[n]}</p>
+    <p style="color:var(--mute);margin:6px 0 0">Visit on ${new Date(day).toLocaleDateString("en-IN", {weekday:"long", day:"numeric", month:"short"})} at ${slot}. The owner has your request now.</p>
+    <p style="color:var(--mute);font-size:14px;margin:10px 0 0">Track it live, get directions and add it to your calendar in My bookings.</p>
+    <button class="cta" data-go="my">See my booking</button></div>`;
+  drawDetail();
+}
+function closeSheet(){ $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on") }
+
+/* =================== BOOKINGS & VISITS ===================
+   Becomes the MySQL table `visits` (+ Socket.IO for live updates).
+   status: requested → confirmed → visited → moved   (or cancelled / rejected / expired) */
+const BK = "sn_bookings_v1";
+const SLOTS = ["10:00 AM", "12:00 PM", "4:00 PM", "6:30 PM"];
+let HOLD_MS = new URLSearchParams(location.search).has("demo") ? 3 * 60000 : 24 * 3600000;   // ?demo = 3-minute hold for presentations
+const STEP = [["requested","Requested"],["confirmed","Owner confirmed"],["visited","Visited"],["moved","Moved in"]];
+const STLABEL = {requested:"Waiting for owner", confirmed:"Visit confirmed", visited:"Visited", moved:"Moved in", cancelled:"Cancelled", rejected:"Not accepted", expired:"Hold expired"};
+const ACTIVE = ["requested","confirmed","visited"];
+const readBk = () => { if (ONLINE) { const seen = new Set(); return [...BK_OWNER, ...BK_MINE].filter(k => !seen.has(k.code) && seen.add(k.code)) } try { return JSON.parse(localStorage.getItem(BK)) || [] } catch(e) { return [] } };
+const writeBk = l => { if (ONLINE) return; try { localStorage.setItem(BK, JSON.stringify(l)) } catch(e) {} if (typeof bkSnap !== "undefined") bkSnap = Object.fromEntries(l.map(k => [k.code, k.status])) };
+let myMob = sessionStorage.getItem("sn_mob") || localStorage.getItem("sn_last_mob") || "";
+const pgOf = id => PGS.find(p => p.id === +id);
+const dayTxt = d => new Date(d).toLocaleDateString("en-IN", {weekday:"short", day:"numeric", month:"short"});
+const tm = t => new Date(t).toLocaleString("en-IN", {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"});
+function freeBed(bedId){ const b = readBeds() || BEDS; b[bedId] = {s:"free"}; writeBeds(b); BEDS = b; myBeds = myBeds.filter(x => x !== bedId); sessionStorage.setItem("sn_mine", JSON.stringify(myBeds)) }
+function setStatus(code, status, extra = {}){
+  if (ONLINE) { selfChanges.add(code + ":" + status); const own = readBk().find(x => x.code === code); if (own) selfChanges.add("bed:" + own.bed); api(`/api/bookings/${code}/status`, {status, mobile: myMob}).then(r => { if (r.error) { toast(r.error); selfChanges.delete(code + ":" + status); if (own) selfChanges.delete("bed:" + own.bed) } refresh() }); return }
+  const l = readBk(), k = l.find(x => x.code === code); if (!k) return;
+  k.status = status; k.log.push({s:status, at:Date.now()}); Object.assign(k, extra);
+  if (["cancelled","rejected","expired"].includes(status)) freeBed(k.bed);
+  if (status === "moved") k.expiresAt = null;
+  writeBk(l); redrawPages();
+}
+/* any open tab frees beds whose 24-hour hold ran out */
+function sweep(){ if (ONLINE) return;   // the server expires holds when online
+  const l = readBk(), now = Date.now(); let n = 0;
+  for (const k of l) if (ACTIVE.includes(k.status) && k.expiresAt && k.expiresAt < now) { k.status = "expired"; k.log.push({s:"expired", at:now}); freeBed(k.bed); n++ }
+  if (n) { writeBk(l); redrawPages(); drawStats(); if (current) drawDetail(); else if (!$("#searchView").hidden) drawSearch() } }
+const left = ms => { ms = Math.max(0, ms); const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` };
+function tick(){ document.querySelectorAll("[data-exp]").forEach(el => { const ms = +el.dataset.exp - Date.now(); el.textContent = left(ms); el.classList.toggle("low", ms < 3600000 * (HOLD_MS < 3600000 ? 1 / 60 : 1)) }) }
+setInterval(tick, 1000); setInterval(sweep, 5000);
+
+function navCount(){ const n = myMob ? readBk().filter(k => k.mobile === myMob && ACTIVE.includes(k.status)).length : 0; const el = $("#myCount"); el.hidden = !n; el.textContent = n }
+function icsFor(k){ const pg = pgOf(k.pg), d = new Date(k.day), [hm, ap] = k.slot.split(" "), [h, mi] = hm.split(":").map(Number);
+  d.setHours((h % 12) + (ap === "PM" ? 12 : 0), mi, 0, 0); const f = x => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  return URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//StayNest//EN\r\nBEGIN:VEVENT\r\nUID:${k.code}@staynest\r\nDTSTAMP:${f(new Date())}\r\nDTSTART:${f(d)}\r\nDTEND:${f(new Date(d.getTime() + 3600000))}\r\nSUMMARY:PG visit: ${pg.name}\r\nLOCATION:${pg.area}, Chennai\r\nDESCRIPTION:Booking ${k.code}. Room ${k.room}, bed ${letters[k.n]}.\r\nEND:VEVENT\r\nEND:VCALENDAR`], {type:"text/calendar"})) }
+function bookingCard(k, owner){
+  const pg = pgOf(k.pg), ll = pgLL(pg), idx = STEP.findIndex(s => s[0] === k.status), live = ACTIVE.includes(k.status);
+  const at = s => k.log.find(x => x.s === s)?.at;
+  const msg = encodeURIComponent(`My StayNest booking ${k.code}: ${pg.name}, ${pg.area}. Room ${k.room}, bed ${letters[k.n]}. Visit ${dayTxt(k.day)} at ${k.slot}. https://www.google.com/maps/search/?api=1&query=${ll[0]},${ll[1]}`);
+  return `<article class="bk" data-code="${k.code}">
+    <div><span class="pill st-${k.status}">${STLABEL[k.status]}</span>
+      <h2 style="margin-top:8px">${owner ? esc(k.name) : esc(pg.name)}</h2>
+      <p class="sub">${owner ? `${esc(pg.name)} · ` : `${pg.area}, Chennai · `}Room ${k.room} · bed ${letters[k.n]}${owner ? ` · <a href="tel:${k.mobile}">${k.mobile}</a>` : k.owner ? ` · Owner: ${esc(k.owner)}` : ""}</p>
+      ${idx >= 0 || k.status === "moved" ? `<ol class="steps">${STEP.map(([s, t], i) => `<li class="${i < idx || k.status === "moved" ? "done" : i === idx ? "now" : ""}">${t}<small>${at(s) ? tm(at(s)) : ""}</small></li>`).join("")}</ol>` : ""}
+      <div class="visit">Visit: ${dayTxt(k.day)} at ${k.slot}</div>
+      ${k.note && live ? `<div class="note">Owner: ${esc(k.note)}</div>` : ""}
+      <div class="acts">${owner ? (
+          k.status === "requested" ? `<button class="dark" data-act="confirm" data-code="${k.code}">Confirm visit</button><button class="danger" data-act="reject" data-code="${k.code}">Decline</button>` :
+          k.status === "confirmed" ? `<button class="dark" data-act="visited" data-code="${k.code}">Mark as visited</button><button class="danger" data-act="reject" data-code="${k.code}">Decline</button>` :
+          k.status === "visited" ? `<button class="dark" data-act="moved" data-code="${k.code}">Mark moved in</button><button class="danger" data-act="reject" data-code="${k.code}">Release bed</button>` : "")
+        : `${k.status !== "cancelled" && k.status !== "rejected" && k.status !== "expired" ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}" target="_blank" rel="noopener">Get directions</a>` : ""}
+           ${live ? `<a href="${icsFor(k)}" download="staynest-visit-${k.code}.ics">Add to calendar</a><a href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">Share on WhatsApp</a>` : ""}
+           ${k.status === "requested" || k.status === "confirmed" ? `<button data-act="resched" data-code="${k.code}">Change visit time</button>` : ""}
+           ${live ? `<button class="danger" data-act="cancel" data-code="${k.code}">Cancel booking</button>` : ""}
+           ${DEMO && ONLINE && live ? `<button class="demo" data-demo-pg="${k.pg}" title="Demo mode: see this booking as the PG owner">Open as owner</button>` : ""}`}</div>
+    </div>
+    <div class="side"><small>Booking code</small><div class="code">${k.code}</div>
+      ${live && k.expiresAt ? `<small style="margin-top:8px">Bed held for</small><div class="clock" data-exp="${k.expiresAt}">${left(k.expiresAt - Date.now())}</div><small>Visit before the timer ends, or the bed goes back on the list.</small>` :
+        k.status === "moved" ? `<small style="margin-top:8px">Welcome home. This bed is yours.</small>` : `<small style="margin-top:8px">This bed is free again for others.</small>`}
+      <small style="margin-top:8px">Held on ${tm(k.heldAt)}</small></div>
+  </article>`;
+}
+function drawMy(fresh = []){
+  const list = myMob ? readBk().filter(k => k.mobile === myMob).sort((a, b) => b.heldAt - a.heldAt) : [];
+  $("#myView").innerHTML = `<h1>My bookings</h1><p class="lead">Your held beds, visit times and live updates from the owner.</p>
+    <form class="find" id="findForm"><input class="inp" id="findMob" inputmode="numeric" maxlength="10" placeholder="Mobile number you booked with" value="${esc(myMob)}" aria-label="Mobile number"><button class="cta">Show</button></form>
+    ${!myMob ? `<p class="empty" style="text-align:left">Enter your mobile number to see your bookings.</p>` :
+      list.length ? list.map(k => bookingCard(k)).join("") : `<p class="empty" style="text-align:left">No bookings for ${esc(myMob)} yet. Find a bed and tap a green bed to hold it.</p>`}`;
+  fresh.forEach(c => document.querySelector(`#myView .bk[data-code="${c}"]`)?.classList.add("fresh"));
+  navCount();
+}
+let ownerPG = "all";
+function drawOwner(fresh = []){
+  if (ONLINE && !OWNER) {
+    // live updates redraw this page; keep what the owner has already typed
+    const keep = ["lMob", "lPw", "demoQ"].map(id => [id, document.getElementById(id)?.value || ""]);
+    const focused = document.activeElement?.id, errText = $("#lErr")?.textContent || "", shown = $("#lPw")?.type === "text";
+    $("#ownerView").innerHTML = `<h1>Owner login</h1><p class="lead">Log in to see visit requests for your PGs and confirm them.</p>
+      <form id="loginForm" class="box" style="max-width:420px">
+        <label class="f" for="lMob" style="margin-top:0">Mobile number</label><input class="inp" id="lMob" inputmode="numeric" maxlength="10" autocomplete="username">
+        <label class="f" for="lPw">Password</label><div class="pwbox"><input class="inp" id="lPw" type="password" autocomplete="current-password"><button type="button" class="pweye" id="pwEye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button></div>
+        <div class="err" id="lErr" role="alert"></div>
+        <button class="cta">Log in</button>
+        <p class="hint" style="color:var(--mute);font-size:14px">No password yet? On the computer running StayNest, run <code>npm run owner-password</code>.</p></form>
+      ${DEMO ? `<div class="demobox"><h2>Demo owners</h2><p class="hint">Demo mode is on: log in as any owner with one click. Turn DEMO_MODE off in .env for real use.</p>
+        <input class="inp" id="demoQ" placeholder="Find an owner or PG, e.g. Rose Ladies Nest" autocomplete="off" style="margin:4px 0 10px">
+        <div id="demoList">${demoRows("")}</div></div>` : ""}`;
+    for (const [id, v] of keep) { const el = document.getElementById(id); if (el && v) el.value = v; }
+    if (shown) { $("#lPw").type = "text"; $("#pwEye").setAttribute("aria-pressed", "true"); $("#pwEye").setAttribute("aria-label", "Hide password"); }
+    if ($("#demoList") && keep[2][1]) $("#demoList").innerHTML = demoRows(keep[2][1]);
+    if (errText) $("#lErr").textContent = errText;
+    if (focused) document.getElementById(focused)?.focus();
+    return;
+  }
+  const mineOnly = ONLINE ? PGS.filter(p => OWNER.pgs.includes(p.id)) : PGS;
+  if (ONLINE && ownerPG !== "all" && !OWNER.pgs.includes(+ownerPG)) ownerPG = "all";
+  const all = ONLINE ? BK_OWNER : readBk(), withReq = [...new Set(all.map(k => k.pg))];
+  const list = all.filter(k => ownerPG === "all" || k.pg === +ownerPG).sort((a, b) => (ACTIVE.includes(b.status) - ACTIVE.includes(a.status)) || b.heldAt - a.heldAt);
+  const today = new Date().toDateString();
+  const pgs = ownerPG === "all" ? mineOnly : [pgOf(ownerPG)];
+  $("#ownerView").innerHTML = `<h1>${ONLINE ? `Welcome, ${esc(OWNER.name.split(" ")[0])}` : "Owner dashboard"}</h1><p class="lead">Visit requests arrive here the moment a tenant holds a bed. Keep this tab open.${ONLINE ? ` <button class="back" id="logoutBtn" style="padding:0;margin-left:8px;text-decoration:underline">${DEMO ? "Switch owner" : "Log out"}</button>` : ""}</p>
+    <div class="obar"><label for="ownerPg" style="font-weight:700">Property</label><select id="ownerPg"><option value="all">${ONLINE ? `All my properties (${mineOnly.length})` : "All properties"}</option>${mineOnly.filter(p => withReq.includes(p.id)).concat(mineOnly.filter(p => !withReq.includes(p.id))).map(p => `<option value="${p.id}" ${String(p.id) === String(ownerPG) ? "selected" : ""}>${esc(p.name)} · ${p.area}${withReq.includes(p.id) ? " •" : ""}</option>`).join("")}</select></div>
+    <div class="ostats"><div><b>${list.filter(k => k.status === "requested").length}</b><span>New requests</span></div><div><b>${list.filter(k => ACTIVE.includes(k.status) && new Date(k.day).toDateString() === today).length}</b><span>Visits today</span></div>
+      <div><b>${list.filter(k => k.status === "moved").length}</b><span>Moved in</span></div><div><b>${pgs.reduce((a, pg) => a + freeOf(pg), 0)}</b><span>Beds free</span></div></div>
+    ${list.length ? list.map(k => bookingCard(k, true)).join("") : `<p class="empty" style="text-align:left">No visit requests yet. When a tenant holds a bed, it shows up here instantly.</p>`}`;
+  fresh.forEach(c => document.querySelector(`#ownerView .bk[data-code="${c}"]`)?.classList.add("fresh"));
+}
+function demoRows(q){
+  q = q.toLowerCase();
+  const list = DEMO_OWNERS.filter(o => !q || (o.name + " " + o.mobile + " " + o.pgs.join(" ")).toLowerCase().includes(q));
+  return list.length ? list.map(o => { const pgs = q ? [...o.pgs.filter(x => x.toLowerCase().includes(q)), ...o.pgs.filter(x => !x.toLowerCase().includes(q))] : o.pgs;   // matching PGs first
+    return `<div class="drow"><div><b>${esc(o.name)}</b> <small>${o.mobile}</small><br><small>${pgs.slice(0, 3).map(esc).join(" · ")}${pgs.length > 3 ? ` · +${pgs.length - 3} more` : ""}</small></div>
+    <button class="cta" data-demo-owner="${o.id}">Log in as ${esc(o.name.split(" ")[0])}</button></div>` }).join("") : `<p class="empty" style="text-align:left">No owner or PG matches "${esc(q)}".</p>`;
+}
+async function demoLogin(body, pg){
+  const r = await api("/api/demo/login", body);
+  if (r.error) return toast(r.error);
+  OWNER = r; ownerPG = pg ? String(pg) : "all"; await refresh(); go("owner"); toast(`Logged in as ${r.name} (demo)`);
+}
+async function ownerLogin(){
+  const r = await api("/api/login", {mobile: $("#lMob").value.replace(/\D/g, ""), password: $("#lPw").value});
+  if (r.error) return $("#lErr").textContent = r.error;
+  OWNER = r; ownerPG = "all"; await refresh(); drawOwner(); toast(`Logged in. You have ${r.pgs.length} PGs.`);
+}
+async function ownerLogout(){ await api("/api/logout", {}); OWNER = null; BK_OWNER = []; bookingsChanged(readBk()); drawOwner() }
+function redrawPages(fresh = []){ navCount(); if (!$("#myView").hidden) drawMy(fresh); if (!$("#ownerView").hidden) drawOwner(fresh); tick() }
+function openResched(code){
+  const k = readBk().find(x => x.code === code); if (!k) return;
+  const days = Array.from({length:5}, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d });
+  $("#sTitle").textContent = "Change visit time";
+  $("#sBody").innerHTML = `<label class="f">Day</label><div class="days">${days.map(d => `<label><input type="radio" name="vd" value="${d.toDateString()}" ${d.toDateString() === k.day ? "checked" : ""}>${d.toLocaleDateString("en-IN", {weekday:"short"})}<br>${d.getDate()} ${d.toLocaleDateString("en-IN", {month:"short"})}</label>`).join("")}</div>
+    <label class="f">Time</label><div class="slots">${SLOTS.map(t => `<label><input type="radio" name="vt" value="${t}" ${t === k.slot ? "checked" : ""}>${t}</label>`).join("")}</div>
+    <p class="hint" style="color:var(--mute)">The owner sees the new time straight away and confirms it again.</p>
+    <button class="cta" data-act="saveResched" data-code="${code}">Save new time</button>`;
+  $("#sheet").classList.add("on"); $("#scrim").classList.add("on");
+}
+
+/* ---------- pages ---------- */
+function go(page){
+  ["searchView","detailView","myView","ownerView"].forEach(id => $("#" + id).hidden = id !== {search:"searchView", my:"myView", owner:"ownerView", detail:"detailView"}[page]);
+  document.body.classList.toggle("detail", page !== "search");
+  document.querySelectorAll("[data-go]").forEach(b => b.setAttribute("aria-current", b.dataset.go === page ? "page" : "false"));
+  if (page !== "detail") { current = null; history.replaceState(null, "", page === "search" ? location.pathname + location.search : location.pathname + location.search + "#" + page) }
+  if (page === "search") drawSearch(); if (page === "my") drawMy(); if (page === "owner") drawOwner();
+  scrollTo(0, 0); tick();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.go) { closeSheet(); return go(b.dataset.go) }
+  if (b.id === "logoutBtn") return ownerLogout();
+  if (b.id === "pwEye") { const pw = $("#lPw"), show = pw.type === "password"; pw.type = show ? "text" : "password";
+    b.setAttribute("aria-pressed", show); b.setAttribute("aria-label", show ? "Hide password" : "Show password"); return pw.focus(); }
+  if (b.dataset.demoOwner) return demoLogin({owner: +b.dataset.demoOwner});
+  if (b.dataset.demoPg) return demoLogin({pg: +b.dataset.demoPg}, +b.dataset.demoPg);
+  if (b.dataset.act) { const c = b.dataset.code, k = readBk().find(x => x.code === c);
+    if (b.dataset.act === "confirm") { setStatus(c, "confirmed", {note:"See you at the visit. Please bring a photo ID."}); return toast(`Visit confirmed for ${k.name}`) }
+    if (b.dataset.act === "visited") { setStatus(c, "visited"); return toast("Marked as visited") }
+    if (b.dataset.act === "moved") { setStatus(c, "moved"); return toast(`${k.name} moved in`) }
+    if (b.dataset.act === "reject") { setStatus(c, "rejected"); return toast("Request declined. The bed is free again.") }
+    if (b.dataset.act === "cancel") { setStatus(c, "cancelled"); return toast("Booking cancelled. The bed is free again.") }
+    if (b.dataset.act === "resched") return openResched(c);
+    if (b.dataset.act === "saveResched" && ONLINE) { const day = document.querySelector("[name=vd]:checked").value, slot = document.querySelector("[name=vt]:checked").value;
+      selfChanges.add(c + ":requested"); closeSheet();
+      api(`/api/bookings/${c}/reschedule`, {day:isoDay(day), time:hm24(slot), mobile: myMob}).then(r => { if (r.error) selfChanges.delete(c + ":requested"); toast(r.error || `Visit moved to ${dayTxt(day)} at ${slot}`); refresh() }); return }
+    if (b.dataset.act === "saveResched") { const day = document.querySelector("[name=vd]:checked").value, slot = document.querySelector("[name=vt]:checked").value;
+      const l = readBk(), x = l.find(y => y.code === c); x.day = day; x.slot = slot; if (x.status === "confirmed") { x.status = "requested"; x.log.push({s:"requested", at:Date.now()}) } x.note = ""; writeBk(l); closeSheet(); redrawPages(); return toast(`Visit moved to ${dayTxt(day)} at ${slot}`) } }
+  if (b.dataset.pg) return openPG(b.dataset.pg);
+  if (b.dataset.sort) { sort = b.dataset.sort; document.querySelectorAll("[data-sort]").forEach(x => x.setAttribute("aria-pressed", x === b)); return drawSearch() }
+  if (b.dataset.bed) return openHold(b.dataset.bed);
+  if (b.dataset.hold) return hold(b.dataset.hold);
+  if (b.id === "back") return backToSearch();
+  if (b.id === "quizBtn") return openQuiz();
+  if (b.id === "micBtn") return listen();
+  if (b.id === "moreBtn") { shown += 12; return drawSearch() }
+  if (b.dataset.view) { view = b.dataset.view; document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", x === b)); return drawSearch() }
+  if (b.id === "saveQuiz") return saveQuiz();
+  if (b.id === "close" || b.id === "close2") return closeSheet();
+});
+["who","area","budget","food"].forEach(id => $("#" + id).addEventListener("change", e => { fit(e.target); drawSearch() }));
+document.addEventListener("submit", e => { if (e.target.id === "findForm") { e.preventDefault(); myMob = $("#findMob").value.replace(/\D/g, ""); sessionStorage.setItem("sn_mob", myMob); if (ONLINE) refresh().then(drawMy); else drawMy() }
+  if (e.target.id === "loginForm") { e.preventDefault(); ownerLogin() } });
+$("#q").addEventListener("input", () => drawSearch());
+document.addEventListener("input", e => { if (e.target.id === "demoQ") $("#demoList").innerHTML = demoRows(e.target.value) });
+document.addEventListener("change", e => { if (e.target.id === "ownerPg") { ownerPG = e.target.value; drawOwner() } });
+document.addEventListener("change", e => { if (e.target.id === "place") { myPlace = e.target.value; sessionStorage.setItem("sn_place", myPlace); drawDetail() } });
+$("#scrim").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet() });
+
+/* live: bookings changed in another tab (owner confirmed, tenant booked...) */
+let bkSnap = Object.fromEntries(readBk().map(k => [k.code, k.status]));
+addEventListener("storage", e => { if (e.key === BK) bookingsChanged(readBk()) });
+function bookingsChanged(now){
+  const fresh = [];
+  for (const k of now) { const was = bkSnap[k.code]; if (was === k.status) continue; fresh.push(k.code); const pg = pgOf(k.pg);
+    if (selfChanges.delete(k.code + ":" + k.status)) continue;
+    if (!was && !$("#ownerView").hidden) toast(`New visit request: ${k.name} for ${pg.name}, ${dayTxt(k.day)} ${k.slot}`);
+    else if (k.mobile === myMob && was) toast({confirmed:`${pg.name} confirmed your visit on ${dayTxt(k.day)} at ${k.slot}`, visited:`Visit marked done at ${pg.name}`, moved:`Welcome to ${pg.name}! You're moved in.`, rejected:`${pg.name} couldn't take your booking. The bed is free again.`, expired:`Your hold at ${pg.name} ended.`, requested:`Visit time updated for ${pg.name}`}[k.status] || "Booking updated") }
+  bkSnap = Object.fromEntries(now.map(k => [k.code, k.status]));
+  redrawPages(fresh);
+}
+/* live: another tab changed a bed */
+addEventListener("storage", e => { if (e.key === K) bedsChanged(readBeds() || BEDS) });
+function bedsChanged(after){
+  if (ONLINE) BEDS_SERVER = after;
+  const before = BEDS;
+  const changed = Object.keys(after).filter(id => before[id]?.s !== after[id]?.s);
+  BEDS = after; if (!changed.length) return;
+  const id = changed[0], [pid, room, n] = id.split("-"), pg = PGS.find(p => p.id === +pid);
+  if (!selfChanges.delete("bed:" + id)) toast(after[id].s === "taken" ? `Just now: bed ${letters[n]} in room ${room} at ${pg.name} was taken` : `A bed opened up at ${pg.name}`);
+  drawStats(); if (current) drawDetail(changed.filter(x => x.startsWith(current.id + "-"))); else if (!$("#searchView").hidden) drawSearch(changed); else redrawPages();
+}
+
+/* =================== SERVER (MySQL + Socket.IO) =================== */
+const pad2 = x => String(x).padStart(2, "0");
+const isoDay = d => { const x = new Date(d); return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}` };
+const hm24 = t => { const [hm, ap] = t.split(" "), [h, m] = hm.split(":").map(Number); return `${pad2((h % 12) + (ap === "PM" ? 12 : 0))}:${pad2(m)}` };
+async function api(url, body){
+  try {
+    const r = await fetch(url, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+    const j = await r.json().catch(() => ({}));
+    return r.ok ? j : {error: j.error || "Something went wrong. Try again.", status: r.status};
+  } catch(e) { return {error:"Can't reach the StayNest server. Is npm start still running?", status:0} }
+}
+let refreshing = null, again = false;
+function refresh(){   // fetch the latest beds and bookings from MySQL
+  if (refreshing) { again = true; return refreshing.then(() => refreshing || refresh()) }   // run once more after the one in flight
+  return refreshing = Promise.all([api("/api/beds"), myMob ? api(`/api/bookings?mobile=${myMob}`) : [], OWNER ? api("/api/bookings") : []]).then(([b, mine, own]) => {
+    if (!b.error) bedsChanged(b);
+    if (!mine.error) BK_MINE = mine;
+    if (own.status === 401) OWNER = null; else if (!own.error) BK_OWNER = own;
+    bookingsChanged(readBk());
+  }).finally(() => { refreshing = null; if (again) { again = false; refresh() } });
+}
+function loadScript(src){ return new Promise((ok, fail) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = fail; document.head.appendChild(t) }) }
+async function goOnline(){
+  const [cfg, pgs, beds, me] = await Promise.all([api("/api/config"), api("/api/pgs"), api("/api/beds"), api("/api/me")]);
+  if (cfg.error || pgs.error || beds.error) throw new Error((cfg.error || pgs.error || beds.error));
+  HOLD_MS = cfg.holdMinutes * 60000; DEMO = !!cfg.demo;
+  if (DEMO) { const d = await api("/api/demo/owners"); DEMO_OWNERS = d.error ? [] : d }
+  PGS.splice(0, PGS.length, ...pgs);                    // PGs, rooms and facilities now come from MySQL
+  BEDS_SERVER = BEDS = beds; OWNER = me.owner || null;
+  const [mine, own] = await Promise.all([myMob ? api(`/api/bookings?mobile=${myMob}`) : [], OWNER ? api("/api/bookings") : []]);
+  BK_MINE = mine.error ? [] : mine; BK_OWNER = own.error ? [] : own;
+  bkSnap = Object.fromEntries(readBk().map(k => [k.code, k.status]));
+  await loadScript("/socket.io/socket.io.js");          // served by the Socket.IO server
+  const sock = io();
+  sock.on("presence", n => { livePeople = n; drawLive() });
+  sock.on("changed", () => refresh());
+  sock.on("connect", () => { $("#liveTxt").parentNode.title = "Connected to the StayNest server"; refresh() });
+  sock.on("disconnect", () => { livePeople = 0; $("#liveTxt").textContent = "Reconnecting…" });
+}
+
+(async function start(){
+  if (ONLINE) {
+    try { await goOnline() }
+    catch(e) { ONLINE = false; if (!readBeds()) writeBeds(seedBeds()); BEDS = readBeds() || seedBeds(); bkSnap = Object.fromEntries(readBk().map(k => [k.code, k.status]));
+      setTimeout(() => toast("Couldn't load data from MySQL, showing demo data. " + e.message), 300) }
+  }
+  fitAll(); drawMe(); drawStats(); drawSearch();
+  sweep(); navCount();
+  const m = location.hash.match(/^#pg-(\d+)$/); if (m && PGS.some(p => p.id === +m[1])) openPG(m[1]); else if (location.hash === "#my") go("my"); else if (location.hash === "#owner") go("owner"); else go("search");
+})();
+}
+</script>
+</body>
+</html>
